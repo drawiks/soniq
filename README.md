@@ -1,1 +1,1 @@
-# mano-player
+# wave-client
