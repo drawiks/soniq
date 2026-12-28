@@ -18,7 +18,12 @@ impl Render for Soniq {
             .bg(rgb(0x0e1418))
             .text_color(rgb(0xf2f6f7))
             .font_family("Segoe UI")
-            .child(div().text_4xl().font_weight(gpui::FontWeight::BOLD).child("soniq"))
+            .child(
+                div()
+                    .text_4xl()
+                    .font_weight(gpui::FontWeight::BOLD)
+                    .child("soniq"),
+            )
             .child(
                 div()
                     .text_sm()
@@ -27,7 +32,6 @@ impl Render for Soniq {
             )
     }
 }
-
 fn main() {
     application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(1180.0), px(760.0)), cx);
@@ -42,4 +46,3 @@ fn main() {
         cx.activate(true);
     });
 }
-
