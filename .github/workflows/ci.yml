@@ -37,7 +37,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Verify formatting
         if: always()
-        run: git diff --exit-code -- '*.rs'
+        run: git diff --exit-code -- ':(glob)**/*.rs'
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:

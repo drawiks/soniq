@@ -20,13 +20,13 @@ impl Render for Soniq {
             .font_family("Segoe UI")
             .child(
                 div()
-                    .text_4xl()
+                    .text_size(px(36.0))
                     .font_weight(gpui::FontWeight::BOLD)
                     .child("soniq"),
             )
             .child(
                 div()
-                    .text_sm()
+                    .text_size(px(14.0))
                     .text_color(rgb(0x9aaebb))
                     .child("Native SoundCloud player"),
             )
