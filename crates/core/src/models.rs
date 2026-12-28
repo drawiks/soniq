@@ -36,7 +36,6 @@ macro_rules! id_type {
 
 id_type!(TrackId);
 id_type!(UserId);
-id_type!(PlaylistId);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
@@ -118,3 +117,20 @@ pub struct PlaylistDetail {
     pub tracks: Vec<Track>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SearchResults {
+    pub tracks: Vec<Track>,
+    pub playlists: Vec<PlaylistSummary>,
+    pub users: Vec<UserSummary>,
+    pub other: usize,
+}
+
+impl SearchResults {
+    pub fn is_empty(&self) -> bool {
+        self.tracks.is_empty() && self.playlists.is_empty() && self.users.is_empty()
+    }
+
+    pub fn total(&self) -> usize {
+        self.tracks.len() + self.playlists.len() + self.users.len()
+    }
+}

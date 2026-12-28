@@ -1,12 +1,11 @@
 use std::fmt;
-use std::sync::Arc;
 
 use sc_rs_v2::{
     ChartParams, Client, CreatePlaylist, PageParams, PlaylistTrack, TrackId as ScTrackId,
     Transcoding, UpdatePlaylist,
 };
 use soniq_core::{
-    PlaylistDetail, PlaylistSummary, Track, TrackId, UserId, UserSummary,
+    PlaylistDetail, PlaylistSummary, SearchResults, Track, UserSummary,
 };
 
 use crate::error::{Result, SoundCloudError};
@@ -106,6 +105,24 @@ impl SoundCloud {
         let mut pages = self.client.search_users(query.trim(), &params)?;
         let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
         Ok(page.into_iter().map(map::user).collect())
+    }
+
+    pub async fn search(&self, query: &str, limit: u32) -> Result<SearchResults> {
+        let params = PageParams::new().limit(limit.min(PAGE_SIZE));
+        let mut pages = self.client.search_all(query.trim(), &params)?;
+        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let mut results = SearchResults::default();
+        for item in page {
+            match item {
+                sc_rs_v2::Resolved::Track(track) => results.tracks.push(map::track(*track)),
+                sc_rs_v2::Resolved::Playlist(playlist) => {
+                    results.playlists.push(map::playlist_summary(&playlist))
+                }
+                sc_rs_v2::Resolved::User(user) => results.users.push(map::user(*user)),
+                _ => results.other += 1,
+            }
+        }
+        Ok(results)
     }
 
     pub async fn playlist(&self, id: u64) -> Result<PlaylistDetail> {
