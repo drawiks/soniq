@@ -1,0 +1,13 @@
+[package]
+name = "soniq-soundcloud"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+sc-rs-v2 = { workspace = true, features = ["discover", "media"] }
+soniq-core = { path = "../core" }
+thiserror.workspace = true
+
