@@ -275,7 +275,7 @@ mod tests {
         assert!(queue.advance(false).is_none());
 
         queue.set_repeat(Repeat::One);
-        assert!(queue.advance(false).is_some());
+        assert_eq!(queue.advance(false).map(|track| track.id.0), None);
         assert_eq!(queue.current().map(|track| track.id.0), Some(2));
         assert_eq!(queue.advance(true).map(|track| track.id.0), Some(2));
         assert_eq!(queue.current().map(|track| track.id.0), Some(2));
