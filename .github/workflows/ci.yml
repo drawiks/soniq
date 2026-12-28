@@ -28,13 +28,16 @@ jobs:
         with:
           workspaces: ". -> target"
       - name: Format
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo fmt --all
       - name: Test
         run: cargo test --workspace
       - name: Build release
         run: cargo build --workspace --release
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Verify formatting
+        if: always()
+        run: git diff --exit-code -- '*.rs'
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
