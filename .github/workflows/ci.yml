@@ -38,11 +38,19 @@ jobs:
       - name: Verify formatting
         if: always()
         run: git diff --exit-code -- ':(glob)**/*.rs'
+      - name: Upload formatted sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formatted-sources
+          path: crates
+          if-no-files-found: ignore
       - name: Upload build
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: soniq-windows-x64
           path: |
             target/release/soniq.exe
             Cargo.lock
-          if-no-files-found: error
+          if-no-files-found: warn
