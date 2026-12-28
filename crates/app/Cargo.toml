@@ -7,6 +7,20 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+anyhow.workspace = true
+dirs.workspace = true
+futures.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
-
+http_client.workspace = true
+keyring.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+soniq-audio = { path = "../audio" }
+soniq-core = { path = "../core" }
+soniq-soundcloud = { path = "../soundcloud" }
+soniq-theme = { path = "../theme" }
+tokio.workspace = true
+toml.workspace = true
+unicode-segmentation.workspace = true

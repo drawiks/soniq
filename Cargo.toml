@@ -18,7 +18,12 @@ repository = "https://github.com/drawiks/soniq"
 [workspace.dependencies]
 gpui = { version = "=0.3.0", default-features = false }
 gpui_platform = { version = "=0.3.0", default-features = false }
+anyhow = "1.0"
 cpal = "0.18.2"
+dirs = "6.0"
+futures = "0.3"
+http_client = { package = "gpui_http_client", version = "=0.3.0" }
+keyring = "4.2"
 reqwest = { version = "0.13.5", default-features = false, features = [
     "rustls",
     "http2",
@@ -37,6 +42,7 @@ symphonia = { version = "0.6.1", default-features = false, features = [
     "opt-simd",
 ] }
 toml = "0.9"
+unicode-segmentation = "1.12"
 thiserror = "2.0"
 tokio = { version = "1", features = [
     "rt",

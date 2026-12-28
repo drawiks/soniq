@@ -1,46 +1,53 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod app;
+mod http;
+mod settings;
+mod text_input;
+mod view;
+
+use std::sync::Arc;
+
 use gpui::{
-    App, AppContext, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px,
-    rgb, size,
+    App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size,
 };
 use gpui_platform::application;
 
-struct Soniq;
+use crate::app::SoniqApp;
+use crate::http::GpuiHttpClient;
 
-impl Render for Soniq {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .size_full()
-            .items_center()
-            .justify_center()
-            .bg(rgb(0x0e1418))
-            .text_color(rgb(0xf2f6f7))
-            .font_family("Segoe UI")
-            .child(
-                div()
-                    .text_size(px(36.0))
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child("soniq"),
-            )
-            .child(
-                div()
-                    .text_size(px(14.0))
-                    .text_color(rgb(0x9aaebb))
-                    .child("Native SoundCloud player"),
-            )
-    }
-}
 fn main() {
-    application().run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(1180.0), px(760.0)), cx);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .thread_name("soniq-net")
+        .build()
+        .expect("failed to create network runtime");
+    let http = match GpuiHttpClient::new(runtime.handle().clone()) {
+        Ok(client) => Arc::new(client) as Arc<dyn http_client::HttpClient>,
+        Err(error) => {
+            eprintln!("{error}");
+            return;
+        }
+    };
+    application().with_http_client(http).run(move |cx: &mut App| {
+        text_input::init(cx);
+        let paths = settings::AppPaths::discover();
+        let loaded = settings::load_settings(&paths.settings_file);
+        let token = settings::load_token();
+        let bounds = Bounds::centered(None, size(px(1240.0), px(820.0)), cx);
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
+                titlebar: Some(TitlebarOptions {
+                    title: Some("soniq".into()),
+                    ..Default::default()
+                }),
                 ..Default::default()
             },
-            |_, cx| cx.new(|_| Soniq),
+            move |_window, cx| {
+                cx.new(|cx| SoniqApp::new(runtime, loaded, token, cx))
+            },
         )
         .detach_and_log_err(cx);
         cx.activate(true);
