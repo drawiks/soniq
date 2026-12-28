@@ -551,11 +551,11 @@ fn start_output() -> Result<(Stream, Producer<Frame>, Arc<OutputState>), String>
     let (producer, consumer) = RingBuffer::<Frame>::new(capacity);
     let state = Arc::new(OutputState::new(config.sample_rate, 0.8));
     let stream = match sample_format {
-        SampleFormat::F32 => build_output::<f32>(&device, &config, consumer, state.clone()),
-        SampleFormat::F64 => build_output::<f64>(&device, &config, consumer, state.clone()),
-        SampleFormat::I16 => build_output::<i16>(&device, &config, consumer, state.clone()),
-        SampleFormat::I32 => build_output::<i32>(&device, &config, consumer, state.clone()),
-        SampleFormat::U16 => build_output::<u16>(&device, &config, consumer, state.clone()),
+        SampleFormat::F32 => build_output::<f32>(&device, config, consumer, state.clone()),
+        SampleFormat::F64 => build_output::<f64>(&device, config, consumer, state.clone()),
+        SampleFormat::I16 => build_output::<i16>(&device, config, consumer, state.clone()),
+        SampleFormat::I32 => build_output::<i32>(&device, config, consumer, state.clone()),
+        SampleFormat::U16 => build_output::<u16>(&device, config, consumer, state.clone()),
         other => Err(format!("unsupported output sample format: {other}")),
     }
     .map_err(|error| format!("could not open the audio output: {error}"))?;
@@ -567,10 +567,10 @@ fn start_output() -> Result<(Stream, Producer<Frame>, Arc<OutputState>), String>
 
 fn build_output<T>(
     device: &cpal::Device,
-    config: &StreamConfig,
+    config: StreamConfig,
     mut consumer: Consumer<Frame>,
     state: Arc<OutputState>,
-) -> Result<Stream, cpal::BuildStreamError>
+) -> Result<Stream, cpal::Error>
 where
     T: SizedSample + FromSample<f32> + Send + 'static,
 {

@@ -1,7 +1,8 @@
 use std::io::Cursor;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::SyncSender;
+use std::sync::mpsc::{SyncSender, TrySendError};
+use std::thread;
 use std::time::Duration;
 
 use symphonia::core::codecs::audio::AudioDecoderOptions;
@@ -23,10 +24,13 @@ pub(crate) fn send_message(
         if cancel.load(Ordering::Relaxed) {
             return Err(());
         }
-        match sender.send_timeout(message, Duration::from_millis(50)) {
+        match sender.try_send(message) {
             Ok(()) => return Ok(()),
-            Err(std::sync::mpsc::SendTimeoutError::Timeout(returned)) => message = returned,
-            Err(std::sync::mpsc::SendTimeoutError::Disconnected(_)) => return Err(()),
+            Err(TrySendError::Full(returned)) => {
+                message = returned;
+                thread::sleep(Duration::from_millis(5));
+            }
+            Err(TrySendError::Disconnected(_)) => return Err(()),
         }
     }
 }
