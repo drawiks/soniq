@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/core", "crates/theme"]
+members = ["crates/app", "crates/audio", "crates/core", "crates/theme"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,10 +12,34 @@ repository = "https://github.com/drawiks/soniq"
 [workspace.dependencies]
 gpui = { version = "=0.3.0", default-features = false }
 gpui_platform = { version = "=0.3.0", default-features = false }
+cpal = "0.18.2"
+reqwest = { version = "0.13.5", default-features = false, features = [
+    "rustls",
+    "http2",
+    "gzip",
+    "brotli",
+    "deflate",
+] }
+rtrb = "0.3.6"
+sc-rs-v2 = { git = "https://github.com/drawiks/sc-rs-v2", rev = "33166ff2c38fa536e6d87d25dfdf750057c06100", default-features = false }
 serde = { version = "1.0", features = ["derive", "rc"] }
 serde_json = "1.0"
+symphonia = { version = "0.6.1", default-features = false, features = [
+    "aac",
+    "isomp4",
+    "mp3",
+    "opt-simd",
+] }
 toml = "0.9"
 thiserror = "2.0"
+tokio = { version = "1", features = [
+    "rt",
+    "rt-multi-thread",
+    "time",
+    "net",
+    "sync",
+    "macros",
+] }
 
 [profile.release]
 codegen-units = 1

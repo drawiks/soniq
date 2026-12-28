@@ -1,0 +1,16 @@
+[package]
+name = "soniq-audio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cpal.workspace = true
+reqwest.workspace = true
+rtrb.workspace = true
+sc-rs-v2.workspace = true
+symphonia.workspace = true
+tokio.workspace = true
+
