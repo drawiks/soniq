@@ -632,7 +632,7 @@ where
                         1 => right,
                         _ => 0.0,
                     };
-                    *output = T::from_sample(sample * gain);
+                    *output = T::from_sample((sample * gain).clamp(-1.0, 1.0));
                 }
             }
         },
