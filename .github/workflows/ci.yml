@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -38,6 +38,7 @@ jobs:
           cargo build --workspace --release 2>&1 | Tee-Object -FilePath ci-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Probe live AAC stream
+        if: github.event_name == 'push'
         continue-on-error: true
         run: |
           cargo run --release -p soniq --example probe --locked 2>&1 | Tee-Object -FilePath ci-probe.log
@@ -69,17 +70,3 @@ jobs:
             ci-clippy.log
             ci-probe.log
           if-no-files-found: warn
-      - name: Publish diagnostics
-        if: always() && github.event_name == 'push'
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan ci-artifacts
-          git add -A -f crates
-          foreach ($path in @("Cargo.lock", "ci-test.log", "ci-build.log", "ci-clippy.log", "ci-probe.log", "target/release/soniq.exe")) {
-            if (Test-Path $path) { git add -f -- $path }
-          }
-          if (git diff --cached --quiet) { exit 0 }
-          git commit -m "chore: publish ci diagnostics"
-          git push --force origin HEAD:ci-artifacts
