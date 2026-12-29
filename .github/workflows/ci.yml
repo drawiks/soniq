@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -30,11 +30,17 @@ jobs:
       - name: Format
         run: cargo fmt --all
       - name: Test
-        run: cargo test --workspace
+        run: |
+          cargo test --workspace 2>&1 | Tee-Object -FilePath ci-test.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build release
-        run: cargo build --workspace --release
+        run: |
+          cargo build --workspace --release 2>&1 | Tee-Object -FilePath ci-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings 2>&1 | Tee-Object -FilePath ci-clippy.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify formatting
         if: always()
         run: git diff --exit-code -- ':(glob)**/*.rs'
@@ -53,4 +59,21 @@ jobs:
           path: |
             target/release/soniq.exe
             Cargo.lock
+            ci-test.log
+            ci-build.log
+            ci-clippy.log
           if-no-files-found: warn
+      - name: Publish diagnostics
+        if: always() && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-artifacts
+          git add -A -f crates
+          foreach ($path in @("Cargo.lock", "ci-test.log", "ci-build.log", "ci-clippy.log", "target/release/soniq.exe")) {
+            if (Test-Path $path) { git add -f -- $path }
+          }
+          if (git diff --cached --quiet) { exit 0 }
+          git commit -m "chore: publish ci diagnostics"
+          git push --force origin HEAD:ci-artifacts
