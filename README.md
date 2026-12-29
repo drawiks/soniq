@@ -13,7 +13,7 @@ SoundCloud.
 - Custom colour themes in TOML or JSON, with WCAG contrast checks before a
   theme can be activated. Import and export without restarting the player.
 - Trending tracks, tracks / playlists / people search, virtualized track lists,
-  persistent queue with shuffle and repeat modes, volume and mute controls.
+  playback queue with shuffle and repeat modes, volume and mute controls.
 - Likes and playlists backed by your SoundCloud account: view liked tracks,
   list and create playlists, add tracks to a playlist.
 - Native audio output through CPAL/WASAPI. SoundCloud AAC-LC HLS streams are
@@ -55,10 +55,14 @@ terms and the rights of content owners.
 ```powershell
 cargo build --release
 cargo test --workspace
+cargo run --release -p soniq --example probe --locked
 ```
 
 The executable is written to `target\release\soniq.exe`. CI builds it on
 `windows-latest` and publishes the executable as an Actions artifact.
+The optional `probe` example discovers a public track, resolves its AAC HLS
+stream, decodes the whole track in memory and prints frame statistics without
+opening the player or touching the disk.
 
 Formatting and lint checks:
 
@@ -138,6 +142,7 @@ lock-free ring buffer to the real-time CPAL callback.
   never supported.
 - The current stream loader buffers the complete compressed track in memory
   before decoding. Very large mixes are limited to 128 MiB per stream.
+- The queue and playback position are kept for the current session only.
 - No uploads, comments, messages, downloads or offline library.
 
 ## License
