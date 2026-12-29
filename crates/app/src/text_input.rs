@@ -7,6 +7,7 @@ use gpui::{
     ShapedLine, SharedString, Style, TextRun, UTF16Selection, UnderlineStyle, Window, actions, div,
     fill, point, prelude::*, px, relative, rgb, size,
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 actions!(
     text_input,

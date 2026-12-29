@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, ClickEvent, ElementId, FontWeight, Hsla, MouseButton, MouseDownEvent, ObjectFit,
+    AnyElement, ClickEvent, ElementId, FontWeight, MouseButton, MouseDownEvent, ObjectFit,
     Rgba, SharedString, StatefulInteractiveElement, StyledImage, Window, canvas, div, fill, img,
     point, prelude::*, px, rgb, rgba, size, uniform_list,
 };
@@ -30,6 +30,7 @@ fn button(
     kind: ButtonKind,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut gpui::App) + 'static,
 ) -> AnyElement {
+    let label: SharedString = label.into();
     let (background, foreground, hover) = match kind {
         ButtonKind::Primary => (colors.accent_solid, colors.accent_on, colors.accent_hover),
         ButtonKind::Secondary => (colors.raised, colors.text_primary, colors.hover),
@@ -62,6 +63,7 @@ fn icon_button(
     colors: &Palette,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut gpui::App) + 'static,
 ) -> AnyElement {
+    let glyph: SharedString = glyph.into();
     let foreground = if active { colors.accent_fg } else { colors.text_secondary };
     let foreground = foreground.packed();
     let hover = colors.hover.packed();
@@ -867,6 +869,7 @@ impl SoniqApp {
                     } else {
                         column = column.child(
                             div()
+                                .id("search-playlists-scroll")
                                 .flex_1()
                                 .min_h(px(0.0))
                                 .overflow_y_scroll()
@@ -887,6 +890,7 @@ impl SoniqApp {
                     } else {
                         column = column.child(
                             div()
+                                .id("search-people-scroll")
                                 .flex_1()
                                 .min_h(px(0.0))
                                 .overflow_y_scroll()
@@ -1439,6 +1443,7 @@ impl SoniqApp {
         } else {
             column = column.child(
                 div()
+                    .id("library-playlists-scroll")
                     .flex_1()
                     .min_h(px(0.0))
                     .overflow_y_scroll()
@@ -1465,6 +1470,7 @@ impl SoniqApp {
     ) -> AnyElement {
         let tracks = self.playlist_tracks.clone();
         let has_tracks = !tracks.is_empty();
+        let tracks_for_play = tracks.clone();
         div()
             .size_full()
             .flex()
@@ -1526,7 +1532,7 @@ impl SoniqApp {
                                         ButtonKind::Primary,
                                         cx.listener(move |this, _, _, cx| {
                                             if has_tracks {
-                                                this.play_context(tracks.clone(), 0, cx);
+                                                this.play_context(tracks_for_play.clone(), 0, cx);
                                             }
                                         }),
                                     ))
@@ -1635,6 +1641,7 @@ impl SoniqApp {
             );
         }
         let mut content = div()
+            .id("settings-scroll")
             .size_full()
             .overflow_y_scroll()
             .p(px(28.0))
@@ -1860,6 +1867,7 @@ impl SoniqApp {
             .map(|(offset, track)| (start + offset, track.clone()))
             .collect();
         let mut list = div()
+            .id("queue-scroll")
             .flex_1()
             .min_h(px(0.0))
             .overflow_y_scroll()
@@ -2022,6 +2030,7 @@ impl SoniqApp {
             .map(|track| format!("{} — {}", track.title, track.artist))
             .unwrap_or_default();
         let mut list = div()
+            .id("picker-scroll")
             .flex()
             .flex_col()
             .gap(px(6.0))
@@ -2122,6 +2131,7 @@ impl SoniqApp {
             )
             .child(list);
         div()
+            .id("playlist-picker-overlay")
             .absolute()
             .top(px(0.0))
             .left(px(0.0))

@@ -564,7 +564,7 @@ impl SoniqApp {
         });
     }
 
-    fn search_changed(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn search_changed(&mut self, cx: &mut Context<Self>) {
         let text = self.search_input.read(cx).content().to_string();
         self.search_text = text;
         self.search_request = self.search_request.wrapping_add(1);
@@ -934,7 +934,7 @@ impl SoniqApp {
         self.play_request = self.play_request.wrapping_add(1);
         let request = self.play_request;
         let Some(provider) = self.provider.clone() else {
-            self.player.fail("Провайдер SoundCloud недоступен".into());
+            self.player.fail("Провайдер SoundCloud недоступен");
             return;
         };
         let sender = self.messages_tx.clone();

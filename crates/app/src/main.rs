@@ -49,7 +49,7 @@ fn main() {
                 cx.new(|cx| SoniqApp::new(runtime, loaded, token, cx))
             },
         )
-        .detach_and_log_err(cx);
+        .detach();
         cx.activate(true);
     });
 }

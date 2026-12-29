@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use anyhow::{Context as _, anyhow};
 use futures::future::BoxFuture;
 use http_client::{AsyncBody, HttpClient, Request, Response, StatusCode};
