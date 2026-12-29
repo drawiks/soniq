@@ -65,7 +65,8 @@ pub fn save_settings(path: &Path, settings: &Settings) -> Result<(), String> {
     let parent = path
         .parent()
         .ok_or_else(|| "Не удалось определить папку настроек".to_string())?;
-    fs::create_dir_all(parent).map_err(|error| format!("Не удалось создать папку настроек: {error}"))?;
+    fs::create_dir_all(parent)
+        .map_err(|error| format!("Не удалось создать папку настроек: {error}"))?;
     let text = toml::to_string_pretty(settings)
         .map_err(|error| format!("Не удалось сохранить настройки: {error}"))?;
     fs::write(path, text).map_err(|error| format!("Не удалось записать настройки: {error}"))
@@ -101,7 +102,8 @@ pub fn load_custom_themes(directory: &Path) -> Vec<Theme> {
 }
 
 pub fn export_theme(directory: &Path, theme: &Theme) -> Result<PathBuf, String> {
-    fs::create_dir_all(directory).map_err(|error| format!("Не удалось создать папку тем: {error}"))?;
+    fs::create_dir_all(directory)
+        .map_err(|error| format!("Не удалось создать папку тем: {error}"))?;
     let text = theme
         .to_toml()
         .map_err(|error| format!("Не удалось сериализовать тему: {error}"))?;
@@ -131,4 +133,3 @@ pub fn clear_token() {
         let _ = entry.delete_credential();
     }
 }
-

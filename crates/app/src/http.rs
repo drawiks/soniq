@@ -32,7 +32,10 @@ impl HttpClient for GpuiHttpClient {
         None
     }
 
-    fn send(&self, request: Request<AsyncBody>) -> BoxFuture<'static, anyhow::Result<Response<AsyncBody>>> {
+    fn send(
+        &self,
+        request: Request<AsyncBody>,
+    ) -> BoxFuture<'static, anyhow::Result<Response<AsyncBody>>> {
         let client = self.client.clone();
         let handle = self.handle.clone();
         Box::pin(async move {

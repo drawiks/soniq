@@ -6,7 +6,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use gpui::{AppContext, Context, Entity, Subscription, rgb};
 use soniq_audio::{AudioEngine, AudioEvent, PlaybackRequest};
 use soniq_core::{
-    PlaybackStatus, PlaylistDetail, PlaylistSummary, PlayerState, Queue, Repeat, SearchResults,
+    PlaybackStatus, PlayerState, PlaylistDetail, PlaylistSummary, Queue, Repeat, SearchResults,
     Track, TrackId, UserSummary,
 };
 use soniq_soundcloud::{ResolvedAudio, SoundCloud};
@@ -154,8 +154,7 @@ impl SoniqApp {
             .cloned()
             .unwrap_or_else(|| themes[0].clone());
         let (messages_tx, messages_rx) = mpsc::channel();
-        let search_input =
-            cx.new(|cx| TextInput::new("Найти трек, исполнителя или плейлист…", cx));
+        let search_input = cx.new(|cx| TextInput::new("Найти трек, исполнителя или плейлист…", cx));
         let token_input = cx.new(|cx| TextInput::new("OAuth token из cookie oauth_token", cx));
         let client_id_input = cx.new(|cx| TextInput::new("client_id (необязательно)", cx));
         let new_playlist_input = cx.new(|cx| TextInput::new("Название нового плейлиста", cx));
@@ -264,12 +263,14 @@ impl SoniqApp {
     }
 
     fn start_ticker(&self, cx: &mut Context<Self>) {
-        cx.spawn(async move |this, cx| loop {
-            cx.background_executor()
-                .timer(Duration::from_millis(80))
-                .await;
-            if this.update(cx, |this, cx| this.tick(cx)).is_err() {
-                break;
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(80))
+                    .await;
+                if this.update(cx, |this, cx| this.tick(cx)).is_err() {
+                    break;
+                }
             }
         })
         .detach();
@@ -402,17 +403,16 @@ impl SoniqApp {
                 match result {
                     Ok(resolved) => {
                         if let Some(audio) = &self.audio {
-                            let duration_ms = self
-                                .player
-                                .duration_ms()
-                                .max(resolved.duration_ms);
+                            let duration_ms = self.player.duration_ms().max(resolved.duration_ms);
                             audio.play(PlaybackRequest {
                                 url: resolved.url,
                                 duration_ms,
                             });
                         }
                     }
-                    Err(error) => self.player.fail(format!("Не удалось получить поток: {error}")),
+                    Err(error) => self
+                        .player
+                        .fail(format!("Не удалось получить поток: {error}")),
                 }
             }
             Message::LikeFinished {
@@ -517,7 +517,8 @@ impl SoniqApp {
                 }
             }
             AudioEvent::Failed(error) => {
-                self.player.fail(format!("Не удалось воспроизвести трек: {error}"));
+                self.player
+                    .fail(format!("Не удалось воспроизвести трек: {error}"));
             }
         }
     }
@@ -554,10 +555,11 @@ impl SoniqApp {
         let client_id = self.settings.client_id.trim().to_string();
         self.runtime.spawn(async move {
             let result = if client_id.is_empty() {
-                SoundCloud::discover().await.map(|provider| (provider, false))
-            } else {
-                SoundCloud::with_client_id(&client_id, None)
+                SoundCloud::discover()
+                    .await
                     .map(|provider| (provider, false))
+            } else {
+                SoundCloud::with_client_id(&client_id, None).map(|provider| (provider, false))
             }
             .map_err(|error| error.to_string());
             let _ = sender.send(Message::Provider(result));
@@ -610,7 +612,10 @@ impl SoniqApp {
         self.search_error = None;
         let sender = self.messages_tx.clone();
         self.runtime.spawn(async move {
-            let result = provider.search(&query, 50).await.map_err(|error| error.to_string());
+            let result = provider
+                .search(&query, 50)
+                .await
+                .map_err(|error| error.to_string());
             let _ = sender.send(Message::Search { request, result });
         });
     }
@@ -661,8 +666,10 @@ impl SoniqApp {
             storage_warning = Some(error);
         }
         self.settings.client_id = client_id.clone();
-        self.client_id_input.update(cx, |input, cx| input.set_text("", cx));
-        self.token_input.update(cx, |input, cx| input.set_text("", cx));
+        self.client_id_input
+            .update(cx, |input, cx| input.set_text("", cx));
+        self.token_input
+            .update(cx, |input, cx| input.set_text("", cx));
         self.save_settings();
         self.account_loading = true;
         self.liked_loading = true;
@@ -745,7 +752,11 @@ impl SoniqApp {
                 Ok((loaded_user, likes, playlists)) => {
                     let _ = sender.send(Message::AccountReady {
                         provider: None,
-                        user: if loaded_user.id == user.id { loaded_user } else { user },
+                        user: if loaded_user.id == user.id {
+                            loaded_user
+                        } else {
+                            user
+                        },
                         likes,
                         playlists,
                     });
@@ -809,7 +820,12 @@ impl SoniqApp {
     }
 
     pub(crate) fn create_playlist(&mut self, cx: &mut Context<Self>) {
-        let title = self.new_playlist_input.read(cx).content().trim().to_string();
+        let title = self
+            .new_playlist_input
+            .read(cx)
+            .content()
+            .trim()
+            .to_string();
         if title.is_empty() {
             self.playlists_error = Some("Введите название плейлиста".into());
             cx.notify();
@@ -830,7 +846,8 @@ impl SoniqApp {
         self.playlists_error = None;
         let sender = self.messages_tx.clone();
         let title_for_task = title.clone();
-        self.new_playlist_input.update(cx, |input, cx| input.set_text("", cx));
+        self.new_playlist_input
+            .update(cx, |input, cx| input.set_text("", cx));
         self.runtime.spawn(async move {
             let result = provider
                 .create_playlist(&title_for_task, &[])
@@ -894,7 +911,8 @@ impl SoniqApp {
         if self.account.is_none() {
             self.section = Section::Settings;
             self.settings_error = true;
-            self.settings_message = Some("Войдите в SoundCloud, чтобы добавлять треки в плейлисты".into());
+            self.settings_message =
+                Some("Войдите в SoundCloud, чтобы добавлять треки в плейлисты".into());
             cx.notify();
             return;
         }
@@ -1168,9 +1186,8 @@ impl SoniqApp {
         match result {
             Ok(()) => {
                 self.settings_error = false;
-                self.settings_message = Some(
-                    "Добавьте .toml или .json в папку тем и нажмите «Обновить темы».".into(),
-                );
+                self.settings_message =
+                    Some("Добавьте .toml или .json в папку тем и нажмите «Обновить темы».".into());
             }
             Err(error) => {
                 self.settings_error = true;
@@ -1181,9 +1198,7 @@ impl SoniqApp {
     }
 
     fn save_settings(&mut self) {
-        if let Err(error) =
-            settings::save_settings(&self.paths.settings_file, &self.settings)
-        {
+        if let Err(error) = settings::save_settings(&self.paths.settings_file, &self.settings) {
             self.banner = Some(error);
         }
     }
@@ -1192,7 +1207,6 @@ impl SoniqApp {
         self.banner = None;
         cx.notify();
     }
-
 }
 
 async fn load_account(provider: &SoundCloud) -> Result<AccountData, String> {

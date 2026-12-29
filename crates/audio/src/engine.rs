@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender, SyncSender};
-use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -132,21 +132,10 @@ impl OutputState {
 }
 
 pub(crate) enum LoaderMessage {
-    Prepared {
-        job: u64,
-        media: Arc<[u8]>,
-    },
-    Chunk {
-        job: u64,
-        pcm: Vec<f32>,
-    },
-    Finished {
-        job: u64,
-    },
-    Failed {
-        job: u64,
-        error: String,
-    },
+    Prepared { job: u64, media: Arc<[u8]> },
+    Chunk { job: u64, pcm: Vec<f32> },
+    Finished { job: u64 },
+    Failed { job: u64, error: String },
 }
 
 fn run_controller(
@@ -362,11 +351,17 @@ impl Controller {
         let job = self.current_job;
         for message in messages {
             match message {
-                LoaderMessage::Prepared { job: sender_job, media } if sender_job == job => {
+                LoaderMessage::Prepared {
+                    job: sender_job,
+                    media,
+                } if sender_job == job => {
                     self.media_cache = Some(media);
                     self.cached_url = Some(self.current_url.clone());
                 }
-                LoaderMessage::Chunk { job: sender_job, pcm } if sender_job == job => {
+                LoaderMessage::Chunk {
+                    job: sender_job,
+                    pcm,
+                } if sender_job == job => {
                     if pcm.is_empty() {
                         continue;
                     }
@@ -416,9 +411,7 @@ impl Controller {
             self.last_progress = Instant::now();
             let position_ms = self.position_ms();
             self.last_emitted_position = Some(position_ms);
-            let _ = self
-                .events
-                .send(AudioEvent::Playing { position_ms });
+            let _ = self.events.send(AudioEvent::Playing { position_ms });
             return;
         }
         if self.last_progress.elapsed() < Duration::from_millis(100) {
@@ -523,7 +516,14 @@ fn spawn_loader(
             {
                 return;
             }
-            decode_media(job, bytes, start_ms, target_rate, &thread_sender, &thread_cancel);
+            decode_media(
+                job,
+                bytes,
+                start_ms,
+                target_rate,
+                &thread_sender,
+                &thread_cancel,
+            );
         });
     if let Err(error) = spawned {
         let _ = send_message(

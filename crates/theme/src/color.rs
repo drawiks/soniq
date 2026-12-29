@@ -95,7 +95,9 @@ mod tests {
     #[test]
     fn contrast_extremes_are_known() {
         assert!((contrast_ratio(Rgb::from_hex(0), Rgb::from_hex(0xffffff)) - 21.0).abs() < 0.01);
-        assert_eq!(contrast_ratio(Rgb::from_hex(0x123456), Rgb::from_hex(0x123456)), 1.0);
+        assert_eq!(
+            contrast_ratio(Rgb::from_hex(0x123456), Rgb::from_hex(0x123456)),
+            1.0
+        );
     }
 }
-

@@ -101,8 +101,7 @@ async fn parse_and_fetch_playlist(
                 last_map = Some(identity);
             }
         }
-        let bytes =
-            fetch_part(client, &segment.uri, segment.byterange.as_deref(), &output).await?;
+        let bytes = fetch_part(client, &segment.uri, segment.byterange.as_deref(), &output).await?;
         output.extend_from_slice(&bytes);
     }
     Ok(Arc::from(output))
@@ -214,4 +213,3 @@ mod tests {
         assert!(parse_byterange("x@y").is_err());
     }
 }
-

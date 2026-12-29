@@ -25,4 +25,3 @@ impl From<sc_rs_v2::Error> for SoundCloudError {
         }
     }
 }
-

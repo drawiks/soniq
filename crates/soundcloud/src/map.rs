@@ -1,8 +1,6 @@
 use std::sync::Arc;
 
-use soniq_core::{
-    Access, PlaylistDetail, PlaylistSummary, Track, TrackId, UserId, UserSummary,
-};
+use soniq_core::{Access, PlaylistDetail, PlaylistSummary, Track, TrackId, UserId, UserSummary};
 
 pub(crate) fn track(value: sc_rs_v2::Track) -> Track {
     let artist = value
@@ -109,9 +107,9 @@ pub(crate) fn playlist_summary(value: &sc_rs_v2::Playlist) -> PlaylistSummary {
             })
             .map(large_artwork)
             .map(Arc::from),
-        track_count: value.track_count.or_else(|| {
-            (!value.tracks.is_empty()).then_some(value.tracks.len() as u64)
-        }),
+        track_count: value
+            .track_count
+            .or_else(|| (!value.tracks.is_empty()).then_some(value.tracks.len() as u64)),
         duration_ms: (value.duration > 0).then_some(value.duration),
         is_album: value.is_album,
         permalink_url: value.permalink_url.as_deref().map(Arc::from),
@@ -140,4 +138,3 @@ mod tests {
         );
     }
 }
-

@@ -252,7 +252,8 @@ mod tests {
     }
 
     fn ids(queue: &Queue) -> Vec<u64> {
-        queue.play_order
+        queue
+            .play_order
             .iter()
             .filter_map(|&entry| queue.entries.get(entry))
             .map(|track| track.id.0)
@@ -264,7 +265,10 @@ mod tests {
         let mut queue = Queue::new();
         queue.replace(tracks(3), 1, 7);
         assert_eq!(queue.current().map(|track| track.id.0), Some(2));
-        assert_eq!(queue.upcoming().map(|track| track.id.0).collect::<Vec<_>>(), vec![3]);
+        assert_eq!(
+            queue.upcoming().map(|track| track.id.0).collect::<Vec<_>>(),
+            vec![3]
+        );
     }
 
     #[test]
@@ -313,7 +317,10 @@ mod tests {
             vec![9, 2, 3]
         );
         assert_eq!(
-            queue.base_tracks().map(|track| track.id.0).collect::<Vec<_>>(),
+            queue
+                .base_tracks()
+                .map(|track| track.id.0)
+                .collect::<Vec<_>>(),
             vec![1, 9, 2, 3]
         );
         assert_eq!(queue.len(), 4);

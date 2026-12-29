@@ -65,7 +65,10 @@ impl PlayerState {
     }
 
     pub fn is_active(&self) -> bool {
-        matches!(self.status, PlaybackStatus::Loading | PlaybackStatus::Playing)
+        matches!(
+            self.status,
+            PlaybackStatus::Loading | PlaybackStatus::Playing
+        )
     }
 
     pub fn progress(&self) -> f32 {

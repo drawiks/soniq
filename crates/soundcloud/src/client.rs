@@ -4,9 +4,7 @@ use sc_rs_v2::{
     ChartParams, Client, CreatePlaylist, PageParams, PlaylistTrack, TrackId as ScTrackId,
     Transcoding, UpdatePlaylist,
 };
-use soniq_core::{
-    PlaylistDetail, PlaylistSummary, SearchResults, Track, UserSummary,
-};
+use soniq_core::{PlaylistDetail, PlaylistSummary, SearchResults, Track, UserSummary};
 
 use crate::error::{Result, SoundCloudError};
 use crate::map;
@@ -85,32 +83,44 @@ impl SoundCloud {
     pub async fn search_tracks(&self, query: &str, limit: u32) -> Result<Vec<Track>> {
         let params = PageParams::new().limit(limit.min(PAGE_SIZE));
         let mut pages = self.client.search_tracks(query.trim(), &params)?;
-        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let page = pages
+            .next_page()
+            .await?
+            .map(|page| page.collection)
+            .unwrap_or_default();
         Ok(page.into_iter().map(map::track).collect())
     }
 
-    pub async fn search_playlists(
-        &self,
-        query: &str,
-        limit: u32,
-    ) -> Result<Vec<PlaylistSummary>> {
+    pub async fn search_playlists(&self, query: &str, limit: u32) -> Result<Vec<PlaylistSummary>> {
         let params = PageParams::new().limit(limit.min(PAGE_SIZE));
         let mut pages = self.client.search_playlists(query.trim(), &params)?;
-        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let page = pages
+            .next_page()
+            .await?
+            .map(|page| page.collection)
+            .unwrap_or_default();
         Ok(page.iter().map(map::playlist_summary).collect())
     }
 
     pub async fn search_users(&self, query: &str, limit: u32) -> Result<Vec<UserSummary>> {
         let params = PageParams::new().limit(limit.min(PAGE_SIZE));
         let mut pages = self.client.search_users(query.trim(), &params)?;
-        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let page = pages
+            .next_page()
+            .await?
+            .map(|page| page.collection)
+            .unwrap_or_default();
         Ok(page.into_iter().map(map::user).collect())
     }
 
     pub async fn search(&self, query: &str, limit: u32) -> Result<SearchResults> {
         let params = PageParams::new().limit(limit.min(PAGE_SIZE));
         let mut pages = self.client.search_all(query.trim(), &params)?;
-        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let page = pages
+            .next_page()
+            .await?
+            .map(|page| page.collection)
+            .unwrap_or_default();
         let mut results = SearchResults::default();
         for item in page {
             match item {
@@ -135,7 +145,11 @@ impl SoundCloud {
             sc_rs_v2::UserId(user_id),
             &PageParams::new().limit(PAGE_SIZE),
         )?;
-        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let page = pages
+            .next_page()
+            .await?
+            .map(|page| page.collection)
+            .unwrap_or_default();
         Ok(page
             .into_iter()
             .filter_map(|item| item.track)
@@ -148,7 +162,11 @@ impl SoundCloud {
             sc_rs_v2::UserId(user_id),
             &PageParams::new().limit(PAGE_SIZE),
         )?;
-        let page = pages.next_page().await?.map(|page| page.collection).unwrap_or_default();
+        let page = pages
+            .next_page()
+            .await?
+            .map(|page| page.collection)
+            .unwrap_or_default();
         Ok(page.iter().map(map::playlist_summary).collect())
     }
 
@@ -174,7 +192,10 @@ impl SoundCloud {
     }
 
     pub async fn add_to_playlist(&self, playlist_id: u64, track_id: u64) -> Result<PlaylistDetail> {
-        let playlist = self.client.playlist(sc_rs_v2::PlaylistId(playlist_id)).await?;
+        let playlist = self
+            .client
+            .playlist(sc_rs_v2::PlaylistId(playlist_id))
+            .await?;
         let mut ids: Vec<u64> = playlist.tracks.iter().map(|track| track.id.0).collect();
         if !ids.contains(&track_id) {
             ids.push(track_id);
@@ -187,7 +208,10 @@ impl SoundCloud {
         playlist_id: u64,
         track_id: u64,
     ) -> Result<PlaylistDetail> {
-        let playlist = self.client.playlist(sc_rs_v2::PlaylistId(playlist_id)).await?;
+        let playlist = self
+            .client
+            .playlist(sc_rs_v2::PlaylistId(playlist_id))
+            .await?;
         let ids: Vec<u64> = playlist
             .tracks
             .iter()
@@ -219,8 +243,9 @@ impl SoundCloud {
 
     pub async fn resolve_audio(&self, track_id: u64) -> Result<ResolvedAudio> {
         let track = self.client.track(ScTrackId(track_id)).await?;
-        let transcoding = choose_transcoding(track.transcodings())
-            .ok_or_else(|| SoundCloudError::Unavailable("у трека нет доступного аудиопотока".into()))?;
+        let transcoding = choose_transcoding(track.transcodings()).ok_or_else(|| {
+            SoundCloudError::Unavailable("у трека нет доступного аудиопотока".into())
+        })?;
         let resolved = self.client.resolve_transcoding(transcoding).await?;
         Ok(ResolvedAudio {
             url: resolved.url().to_string(),
@@ -240,44 +265,46 @@ impl SoundCloud {
 }
 
 fn choose_transcoding(transcodings: &[Transcoding]) -> Option<&Transcoding> {
-    transcodings.iter().max_by_key(|transcoding| {
-        let format = transcoding.format.as_ref();
-        let protocol = format
-            .and_then(|format| format.protocol.as_deref())
-            .unwrap_or_default();
-        let mime = format
-            .and_then(|format| format.mime_type.as_deref())
-            .unwrap_or_default();
-        let preset = transcoding.preset.as_deref().unwrap_or_default();
-        let score = if protocol.eq_ignore_ascii_case("hls") && mime.contains("mp4") {
-            if preset.contains("160") {
-                500
-            } else if preset.contains("96") {
-                450
-            } else {
-                400
-            }
-        } else if protocol.eq_ignore_ascii_case("hls") && mime.contains("mpeg") {
-            300
-        } else if protocol.eq_ignore_ascii_case("progressive") {
-            200
-        } else {
-            0
-        };
-        score
-            - if transcoding.snipped == Some(true) {
-                1_000
+    transcodings
+        .iter()
+        .max_by_key(|transcoding| {
+            let format = transcoding.format.as_ref();
+            let protocol = format
+                .and_then(|format| format.protocol.as_deref())
+                .unwrap_or_default();
+            let mime = format
+                .and_then(|format| format.mime_type.as_deref())
+                .unwrap_or_default();
+            let preset = transcoding.preset.as_deref().unwrap_or_default();
+            let score = if protocol.eq_ignore_ascii_case("hls") && mime.contains("mp4") {
+                if preset.contains("160") {
+                    500
+                } else if preset.contains("96") {
+                    450
+                } else {
+                    400
+                }
+            } else if protocol.eq_ignore_ascii_case("hls") && mime.contains("mpeg") {
+                300
+            } else if protocol.eq_ignore_ascii_case("progressive") {
+                200
             } else {
                 0
-            }
-    })
-    .filter(|transcoding| {
-        let format = transcoding.format.as_ref();
-        let protocol = format
-            .and_then(|format| format.protocol.as_deref())
-            .unwrap_or_default();
-        protocol.eq_ignore_ascii_case("hls") || protocol.eq_ignore_ascii_case("progressive")
-    })
+            };
+            score
+                - if transcoding.snipped == Some(true) {
+                    1_000
+                } else {
+                    0
+                }
+        })
+        .filter(|transcoding| {
+            let format = transcoding.format.as_ref();
+            let protocol = format
+                .and_then(|format| format.protocol.as_deref())
+                .unwrap_or_default();
+            protocol.eq_ignore_ascii_case("hls") || protocol.eq_ignore_ascii_case("progressive")
+        })
 }
 
 #[cfg(test)]

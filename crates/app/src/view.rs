@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, ClickEvent, ElementId, FontWeight, MouseButton, MouseDownEvent, ObjectFit,
-    Rgba, SharedString, StatefulInteractiveElement, StyledImage, Window, canvas, div, fill, img,
-    point, prelude::*, px, rgb, rgba, size, uniform_list,
+    AnyElement, ClickEvent, ElementId, FontWeight, MouseButton, MouseDownEvent, ObjectFit, Rgba,
+    SharedString, StatefulInteractiveElement, StyledImage, Window, canvas, div, fill, img, point,
+    prelude::*, px, rgb, rgba, size, uniform_list,
 };
 use soniq_core::{Access, PlaybackStatus, PlaylistSummary, Repeat, Track, UserSummary};
 use soniq_theme::{Palette, Rgb};
@@ -36,7 +36,8 @@ fn button(
         ButtonKind::Secondary => (colors.raised, colors.text_primary, colors.hover),
         ButtonKind::Ghost => (colors.canvas, colors.text_secondary, colors.hover),
     };
-    let (background, foreground, hover) = (background.packed(), foreground.packed(), hover.packed());
+    let (background, foreground, hover) =
+        (background.packed(), foreground.packed(), hover.packed());
     div()
         .id(id)
         .flex()
@@ -64,7 +65,11 @@ fn icon_button(
     on_click: impl Fn(&ClickEvent, &mut Window, &mut gpui::App) + 'static,
 ) -> AnyElement {
     let glyph: SharedString = glyph.into();
-    let foreground = if active { colors.accent_fg } else { colors.text_secondary };
+    let foreground = if active {
+        colors.accent_fg
+    } else {
+        colors.text_secondary
+    };
     let foreground = foreground.packed();
     let hover = colors.hover.packed();
     div()
@@ -120,7 +125,12 @@ fn format_time(ms: u64) -> String {
     }
 }
 
-fn seek_bar(position_ms: u64, duration_ms: u64, colors: &Palette, cx: &mut gpui::Context<SoniqApp>) -> AnyElement {
+fn seek_bar(
+    position_ms: u64,
+    duration_ms: u64,
+    colors: &Palette,
+    cx: &mut gpui::Context<SoniqApp>,
+) -> AnyElement {
     let progress = if duration_ms == 0 {
         0.0
     } else {
@@ -135,7 +145,8 @@ fn seek_bar(position_ms: u64, duration_ms: u64, colors: &Palette, cx: &mut gpui:
         move |bounds, _, window, _| {
             let height = px(4.0);
             let y = bounds.top() + (bounds.size.height - height) * 0.5;
-            let track_bounds = gpui::Bounds::new(point(bounds.left(), y), size(bounds.size.width, height));
+            let track_bounds =
+                gpui::Bounds::new(point(bounds.left(), y), size(bounds.size.width, height));
             window.paint_quad(fill(track_bounds, track).corner_radii(px(2.0)));
             if progress > 0.0 {
                 let filled = gpui::Bounds::new(
@@ -215,7 +226,11 @@ impl SoniqApp {
                     .bg(rgb(background))
                     .text_color(rgb(foreground))
                     .text_size(px(14.0))
-                    .font_weight(if active { FontWeight::SEMIBOLD } else { FontWeight::MEDIUM })
+                    .font_weight(if active {
+                        FontWeight::SEMIBOLD
+                    } else {
+                        FontWeight::MEDIUM
+                    })
                     .cursor_pointer()
                     .hover(move |style| style.bg(rgb(hover)))
                     .on_click(cx.listener(move |this, _, _, cx| this.select_section(section, cx)))
@@ -258,10 +273,34 @@ impl SoniqApp {
                             .items_end()
                             .gap(px(3.0))
                             .h(px(28.0))
-                            .child(div().w(px(4.0)).h(px(12.0)).rounded(px(2.0)).bg(color(colors.accent_solid)))
-                            .child(div().w(px(4.0)).h(px(22.0)).rounded(px(2.0)).bg(color(colors.accent_solid)))
-                            .child(div().w(px(4.0)).h(px(28.0)).rounded(px(2.0)).bg(color(colors.accent_solid)))
-                            .child(div().w(px(4.0)).h(px(16.0)).rounded(px(2.0)).bg(color(colors.accent_solid))),
+                            .child(
+                                div()
+                                    .w(px(4.0))
+                                    .h(px(12.0))
+                                    .rounded(px(2.0))
+                                    .bg(color(colors.accent_solid)),
+                            )
+                            .child(
+                                div()
+                                    .w(px(4.0))
+                                    .h(px(22.0))
+                                    .rounded(px(2.0))
+                                    .bg(color(colors.accent_solid)),
+                            )
+                            .child(
+                                div()
+                                    .w(px(4.0))
+                                    .h(px(28.0))
+                                    .rounded(px(2.0))
+                                    .bg(color(colors.accent_solid)),
+                            )
+                            .child(
+                                div()
+                                    .w(px(4.0))
+                                    .h(px(16.0))
+                                    .rounded(px(2.0))
+                                    .bg(color(colors.accent_solid)),
+                            ),
                     )
                     .child(
                         div()
@@ -384,7 +423,12 @@ impl SoniqApp {
                             .bg(color(colors.raised))
                             .border_1()
                             .border_color(color(colors.border_subtle))
-                            .child(div().size(px(9.0)).rounded(px(5.0)).bg(color(colors.accent_solid)))
+                            .child(
+                                div()
+                                    .size(px(9.0))
+                                    .rounded(px(5.0))
+                                    .bg(color(colors.accent_solid)),
+                            )
                             .child(
                                 div()
                                     .text_size(px(12.0))
@@ -419,7 +463,11 @@ impl SoniqApp {
                 track.artist.to_string(),
                 track.artwork_url.as_deref(),
             ),
-            None => ("Ничего не играет".to_string(), "Выберите трек из подборки или поиска".to_string(), None),
+            None => (
+                "Ничего не играет".to_string(),
+                "Выберите трек из подборки или поиска".to_string(),
+                None,
+            ),
         };
         let status_line = if let Some(error) = self.player.error() {
             error.to_string()
@@ -447,7 +495,11 @@ impl SoniqApp {
             Repeat::One => "↻ 1",
         };
         let volume = (self.player.volume() * 100.0).round() as i32;
-        let mute_label = if self.player.muted() { "Muted" } else { "Звук" };
+        let mute_label = if self.player.muted() {
+            "Muted"
+        } else {
+            "Звук"
+        };
         div()
             .h(px(98.0))
             .flex_none()
@@ -562,17 +614,12 @@ impl SoniqApp {
                                     .text_color(color(colors.text_muted))
                                     .child(format_time(self.player.position_ms())),
                             )
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .h(px(18.0))
-                                    .child(seek_bar(
-                                        self.player.position_ms(),
-                                        self.player.duration_ms(),
-                                        colors,
-                                        cx,
-                                    )),
-                            )
+                            .child(div().flex_1().h(px(18.0)).child(seek_bar(
+                                self.player.position_ms(),
+                                self.player.duration_ms(),
+                                colors,
+                                cx,
+                            )))
                             .child(
                                 div()
                                     .w(px(40.0))
@@ -684,54 +731,54 @@ impl Render for SoniqApp {
                     .as_ref()
                     .map(|_| self.picker_overlay(&colors, cx)),
             )
-            .children(self.banner.as_ref().map(|text| self.toast(text, &colors, cx)))
+            .children(
+                self.banner
+                    .as_ref()
+                    .map(|text| self.toast(text, &colors, cx)),
+            )
     }
 }
 
 impl SoniqApp {
     fn home_view(&self, colors: &Palette, cx: &mut gpui::Context<Self>) -> AnyElement {
-        let mut column = div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(28.0))
-                    .pt(px(24.0))
-                    .pb(px(14.0))
-                    .flex()
-                    .items_end()
-                    .justify_between()
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap(px(4.0))
-                            .child(
-                                div()
-                                    .text_size(px(27.0))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child("Сейчас в тренде"),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(12.5))
-                                    .text_color(color(colors.text_muted))
-                                    .child("Популярное на SoundCloud прямо сейчас"),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(11.5))
-                            .text_color(color(colors.accent_fg))
-                            .px(px(10.0))
-                            .py(px(5.0))
-                            .rounded(px(8.0))
-                            .bg(color(colors.accent_subtle))
-                            .child("private-v2"),
-                    ),
-            );
+        let mut column = div().size_full().flex().flex_col().child(
+            div()
+                .flex_none()
+                .px(px(28.0))
+                .pt(px(24.0))
+                .pb(px(14.0))
+                .flex()
+                .items_end()
+                .justify_between()
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(4.0))
+                        .child(
+                            div()
+                                .text_size(px(27.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child("Сейчас в тренде"),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.5))
+                                .text_color(color(colors.text_muted))
+                                .child("Популярное на SoundCloud прямо сейчас"),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_size(px(11.5))
+                        .text_color(color(colors.accent_fg))
+                        .px(px(10.0))
+                        .py(px(5.0))
+                        .rounded(px(8.0))
+                        .bg(color(colors.accent_subtle))
+                        .child("private-v2"),
+                ),
+        );
         if self.home_loading && self.home_tracks.is_empty() {
             column = column.child(status_state("Загружаем подборку…", colors, None));
         } else if let Some(error) = &self.home_error {
@@ -764,7 +811,12 @@ impl SoniqApp {
     fn search_view(&self, colors: &Palette, cx: &mut gpui::Context<Self>) -> AnyElement {
         let has_query = !self.search_text.trim().is_empty();
         let shell = input_shell(colors)
-            .child(div().text_size(px(18.0)).text_color(color(colors.text_muted)).child("⌕"))
+            .child(
+                div()
+                    .text_size(px(18.0))
+                    .text_color(color(colors.text_muted))
+                    .child("⌕"),
+            )
             .child(
                 div()
                     .flex_1()
@@ -779,7 +831,8 @@ impl SoniqApp {
                     .text_color(color(colors.text_muted))
                     .hover(|style| style.text_color(color(colors.text_primary)))
                     .on_click(cx.listener(|this, _, _, cx| {
-                        this.search_input.update(cx, |input, cx| input.set_text("", cx));
+                        this.search_input
+                            .update(cx, |input, cx| input.set_text("", cx));
                         this.search_changed(cx);
                     }))
                     .child("×"),
@@ -812,22 +865,18 @@ impl SoniqApp {
                 colors,
                 cx,
             ));
-        let mut column = div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(28.0))
-                    .pt(px(22.0))
-                    .pb(px(12.0))
-                    .flex()
-                    .flex_col()
-                    .gap(px(12.0))
-                    .child(shell)
-                    .child(tabs),
-            );
+        let mut column = div().size_full().flex().flex_col().child(
+            div()
+                .flex_none()
+                .px(px(28.0))
+                .pt(px(22.0))
+                .pb(px(12.0))
+                .flex()
+                .flex_col()
+                .gap(px(12.0))
+                .child(shell)
+                .child(tabs),
+        );
         if !has_query {
             column = column.child(status_state(
                 "Найдите трек, исполнителя или плейлист. Поиск идёт по каталогу SoundCloud.",
@@ -843,29 +892,34 @@ impl SoniqApp {
                 None,
             ));
         } else if self.search_results.is_empty() {
-            column = column.child(status_state("Ничего не найдено. Попробуйте другой запрос.", colors, None));
+            column = column.child(status_state(
+                "Ничего не найдено. Попробуйте другой запрос.",
+                colors,
+                None,
+            ));
         } else {
             match self.search_tab {
                 SearchTab::Tracks if self.search_results.tracks.is_empty() => {
-                    column = column.child(status_state("Треков по этому запросу нет.", colors, None));
+                    column =
+                        column.child(status_state("Треков по этому запросу нет.", colors, None));
                 }
                 SearchTab::Tracks => {
-                    column = column.child(
-                        div()
-                            .flex_1()
-                            .min_h(px(0.0))
-                            .px(px(14.0))
-                            .child(self.tracks_list(
-                                Arc::new(self.search_results.tracks.clone()),
-                                "search-tracks",
-                                colors,
-                                cx,
-                            )),
-                    );
+                    column = column.child(div().flex_1().min_h(px(0.0)).px(px(14.0)).child(
+                        self.tracks_list(
+                            Arc::new(self.search_results.tracks.clone()),
+                            "search-tracks",
+                            colors,
+                            cx,
+                        ),
+                    ));
                 }
                 SearchTab::Playlists => {
                     if self.search_results.playlists.is_empty() {
-                        column = column.child(status_state("Плейлистов по этому запросу нет.", colors, None));
+                        column = column.child(status_state(
+                            "Плейлистов по этому запросу нет.",
+                            colors,
+                            None,
+                        ));
                     } else {
                         column = column.child(
                             div()
@@ -878,15 +932,19 @@ impl SoniqApp {
                                 .flex()
                                 .flex_col()
                                 .gap(px(6.0))
-                                .children(self.search_results.playlists.iter().map(|playlist| {
-                                    self.playlist_row(playlist, colors, cx)
-                                })),
+                                .children(
+                                    self.search_results
+                                        .playlists
+                                        .iter()
+                                        .map(|playlist| self.playlist_row(playlist, colors, cx)),
+                                ),
                         );
                     }
                 }
                 SearchTab::People => {
                     if self.search_results.users.is_empty() {
-                        column = column.child(status_state("Людей по этому запросу нет.", colors, None));
+                        column =
+                            column.child(status_state("Людей по этому запросу нет.", colors, None));
                     } else {
                         column = column.child(
                             div()
@@ -899,9 +957,12 @@ impl SoniqApp {
                                 .flex()
                                 .flex_col()
                                 .gap(px(6.0))
-                                .children(self.search_results.users.iter().map(|user| {
-                                    self.user_row(user, colors)
-                                })),
+                                .children(
+                                    self.search_results
+                                        .users
+                                        .iter()
+                                        .map(|user| self.user_row(user, colors)),
+                                ),
                         );
                     }
                 }
@@ -935,7 +996,11 @@ impl SoniqApp {
             .bg(rgb(background))
             .text_color(rgb(foreground))
             .text_size(px(12.5))
-            .font_weight(if active { FontWeight::SEMIBOLD } else { FontWeight::MEDIUM })
+            .font_weight(if active {
+                FontWeight::SEMIBOLD
+            } else {
+                FontWeight::MEDIUM
+            })
             .cursor_pointer()
             .hover(move |style| style.bg(rgb(hover)))
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -958,7 +1023,7 @@ impl SoniqApp {
         let list = uniform_list(
             list_id,
             count,
-            cx.processor(move |this, range, _window, cx| {
+            cx.processor(move |this, range: std::ops::Range<usize>, _window, cx| {
                 let mut rows = Vec::with_capacity(range.len());
                 for index in range {
                     let Some(track) = tracks.get(index).cloned() else {
@@ -1035,9 +1100,9 @@ impl SoniqApp {
             .bg(rgb(background))
             .cursor_pointer()
             .hover(move |style| style.bg(rgb(hover)))
-            .on_click(
-                cx.listener(move |this, _, _, cx| this.play_context(play_tracks.clone(), play_index, cx)),
-            )
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.play_context(play_tracks.clone(), play_index, cx)
+            }))
             .child(artwork(track.artwork_url.as_deref(), 44.0, colors))
             .child(
                 div()
@@ -1050,7 +1115,11 @@ impl SoniqApp {
                         div()
                             .truncate()
                             .text_size(px(14.5))
-                            .font_weight(if is_current { FontWeight::SEMIBOLD } else { FontWeight::MEDIUM })
+                            .font_weight(if is_current {
+                                FontWeight::SEMIBOLD
+                            } else {
+                                FontWeight::MEDIUM
+                            })
                             .text_color(rgb(title_color))
                             .child(SharedString::from(track.title.to_string())),
                     )
@@ -1103,7 +1172,11 @@ impl SoniqApp {
                     .cursor_pointer()
                     .text_size(px(18.0))
                     .text_color(color(colors.text_muted))
-                    .hover(move |style| style.bg(rgb(like_hover)).text_color(color(colors.text_primary)))
+                    .hover(move |style| {
+                        style
+                            .bg(rgb(like_hover))
+                            .text_color(color(colors.text_primary))
+                    })
                     .on_click(cx.listener(move |this, _, _, cx| {
                         cx.stop_propagation();
                         this.open_playlist_picker(picker_track.clone(), cx);
@@ -1199,9 +1272,18 @@ impl SoniqApp {
                     .bg(color(colors.raised))
                     .text_size(px(11.5))
                     .text_color(color(colors.text_secondary))
-                    .child(if playlist.is_album { "Альбом" } else { "Плейлист" }),
+                    .child(if playlist.is_album {
+                        "Альбом"
+                    } else {
+                        "Плейлист"
+                    }),
             )
-            .child(div().text_size(px(20.0)).text_color(color(colors.text_muted)).child("›"))
+            .child(
+                div()
+                    .text_size(px(20.0))
+                    .text_color(color(colors.text_muted))
+                    .child("›"),
+            )
             .into_any_element()
     }
 
@@ -1209,7 +1291,11 @@ impl SoniqApp {
         let meta = match (user.track_count, user.followers_count) {
             (Some(tracks), Some(followers)) => format!("{tracks} треков · {followers} подписчиков"),
             (Some(tracks), None) => format!("{tracks} треков"),
-            _ => user.full_name.as_deref().unwrap_or("Автор на SoundCloud").to_string(),
+            _ => user
+                .full_name
+                .as_deref()
+                .unwrap_or("Автор на SoundCloud")
+                .to_string(),
         };
         div()
             .h(px(70.0))
@@ -1246,32 +1332,28 @@ impl SoniqApp {
     }
 
     fn liked_view(&self, colors: &Palette, cx: &mut gpui::Context<Self>) -> AnyElement {
-        let mut column = div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(28.0))
-                    .pt(px(24.0))
-                    .pb(px(12.0))
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        div()
-                            .text_size(px(26.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child("Ваши лайки"),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.0))
-                            .text_color(color(colors.text_muted))
-                            .child(format!("{} треков", self.liked_tracks.len())),
-                    ),
-            );
+        let mut column = div().size_full().flex().flex_col().child(
+            div()
+                .flex_none()
+                .px(px(28.0))
+                .pt(px(24.0))
+                .pb(px(12.0))
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(
+                    div()
+                        .text_size(px(26.0))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child("Ваши лайки"),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.0))
+                        .text_color(color(colors.text_muted))
+                        .child(format!("{} треков", self.liked_tracks.len())),
+                ),
+        );
         if self.account.is_none() {
             let action = if self.account_loading {
                 None
@@ -1350,59 +1432,55 @@ impl SoniqApp {
                 ))
                 .into_any_element();
         }
-        let mut column = div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(28.0))
-                    .pt(px(24.0))
-                    .pb(px(14.0))
-                    .flex()
-                    .flex_col()
-                    .gap(px(14.0))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .child(
+        let mut column = div().size_full().flex().flex_col().child(
+            div()
+                .flex_none()
+                .px(px(28.0))
+                .pt(px(24.0))
+                .pb(px(14.0))
+                .flex()
+                .flex_col()
+                .gap(px(14.0))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .text_size(px(26.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child("Ваши плейлисты"),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.0))
+                                .text_color(color(colors.text_muted))
+                                .child(format!("{} в аккаунте", self.own_playlists.len())),
+                        ),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(10.0))
+                        .child(
+                            input_shell(colors).child(
                                 div()
-                                    .text_size(px(26.0))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child("Ваши плейлисты"),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(12.0))
-                                    .text_color(color(colors.text_muted))
-                                    .child(format!("{} в аккаунте", self.own_playlists.len())),
+                                    .flex_1()
+                                    .min_w(px(0.0))
+                                    .child(self.new_playlist_input.clone()),
                             ),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(px(10.0))
-                            .child(
-                                input_shell(colors).child(
-                                    div()
-                                        .flex_1()
-                                        .min_w(px(0.0))
-                                        .child(self.new_playlist_input.clone()),
-                                ),
-                            )
-                            .child(button(
-                                "playlist-create",
-                                "Создать",
-                                colors,
-                                ButtonKind::Primary,
-                                cx.listener(|this, _, _, cx| this.create_playlist(cx)),
-                            )),
-                    ),
-            );
+                        )
+                        .child(button(
+                            "playlist-create",
+                            "Создать",
+                            colors,
+                            ButtonKind::Primary,
+                            cx.listener(|this, _, _, cx| this.create_playlist(cx)),
+                        )),
+                ),
+        );
         if self.account.is_none() {
             let action = if self.account_loading {
                 None
@@ -1483,7 +1561,11 @@ impl SoniqApp {
                     .pb(px(16.0))
                     .flex()
                     .gap(px(22.0))
-                    .child(artwork(playlist.summary.artwork_url.as_deref(), 142.0, colors))
+                    .child(artwork(
+                        playlist.summary.artwork_url.as_deref(),
+                        142.0,
+                        colors,
+                    ))
                     .child(
                         div()
                             .flex_1()
@@ -1550,7 +1632,11 @@ impl SoniqApp {
                     ),
             )
             .child(if tracks.is_empty() {
-                status_state("В этом плейлисте пока нет треков. Добавьте их кнопкой + в списках.", colors, None)
+                status_state(
+                    "В этом плейлисте пока нет треков. Добавьте их кнопкой + в списках.",
+                    colors,
+                    None,
+                )
             } else {
                 div()
                     .flex_1()
@@ -1578,12 +1664,21 @@ impl SoniqApp {
                 colors.border_subtle.packed()
             };
             let hover = colors.hover.packed();
-            let swatches = [theme.colors.canvas, theme.colors.raised, theme.colors.accent_solid, theme.colors.like_fg];
+            let swatches = [
+                theme.colors.canvas,
+                theme.colors.raised,
+                theme.colors.accent_solid,
+                theme.colors.like_fg,
+            ];
             let appearance = match theme.appearance {
                 soniq_theme::Appearance::Light => "светлая",
                 soniq_theme::Appearance::Dark => "тёмная",
             };
-            let origin = if theme.id.starts_with("user.") { "пользовательская" } else { "встроенная" };
+            let origin = if theme.id.starts_with("user.") {
+                "пользовательская"
+            } else {
+                "встроенная"
+            };
             theme_rows = theme_rows.child(
                 div()
                     .id(("theme-option", index))
@@ -1602,7 +1697,11 @@ impl SoniqApp {
                     .hover(move |style| style.bg(rgb(hover)))
                     .on_click(cx.listener(move |this, _, _, cx| this.apply_theme(index, cx)))
                     .children(swatches.into_iter().map(|swatch| {
-                        div().size(px(20.0)).rounded(px(6.0)).bg(color(swatch)).into_any_element()
+                        div()
+                            .size(px(20.0))
+                            .rounded(px(6.0))
+                            .bg(color(swatch))
+                            .into_any_element()
                     }))
                     .child(
                         div()
@@ -1622,7 +1721,10 @@ impl SoniqApp {
                                 div()
                                     .text_size(px(11.5))
                                     .text_color(color(colors.text_muted))
-                                    .child(SharedString::from(format!("{origin} · {appearance} · {}", theme.id))),
+                                    .child(SharedString::from(format!(
+                                        "{origin} · {appearance} · {}",
+                                        theme.id
+                                    ))),
                             ),
                     )
                     .child(if active {
@@ -1636,7 +1738,10 @@ impl SoniqApp {
                             .font_weight(FontWeight::SEMIBOLD)
                             .child("Активна")
                     } else {
-                        div().text_size(px(11.0)).text_color(color(colors.text_muted)).child("Выбрать")
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(color(colors.text_muted))
+                            .child("Выбрать")
                     }),
             );
         }
@@ -1739,7 +1844,9 @@ impl SoniqApp {
                     .bg(color(colors.warning_subtle))
                     .text_color(color(colors.warning_fg))
                     .text_size(px(12.5))
-                    .child(SharedString::from(format!("Аудиоустройство недоступно: {error}"))),
+                    .child(SharedString::from(format!(
+                        "Аудиоустройство недоступно: {error}"
+                    ))),
             );
         }
         content.into_any_element()
@@ -1809,26 +1916,36 @@ impl SoniqApp {
                         .flex()
                         .flex_col()
                         .gap(px(6.0))
-                        .child(field_label("client_id — необязательно, по умолчанию используется discovery", colors))
-                        .child(input_shell(colors).child(
-                            div()
-                                .flex_1()
-                                .min_w(px(0.0))
-                                .child(self.client_id_input.clone()),
-                        )),
+                        .child(field_label(
+                            "client_id — необязательно, по умолчанию используется discovery",
+                            colors,
+                        ))
+                        .child(
+                            input_shell(colors).child(
+                                div()
+                                    .flex_1()
+                                    .min_w(px(0.0))
+                                    .child(self.client_id_input.clone()),
+                            ),
+                        ),
                 )
                 .child(
                     div()
                         .flex()
                         .flex_col()
                         .gap(px(6.0))
-                        .child(field_label("OAuth token из cookie oauth_token на soundcloud.com", colors))
-                        .child(input_shell(colors).child(
-                            div()
-                                .flex_1()
-                                .min_w(px(0.0))
-                                .child(self.token_input.clone()),
-                        )),
+                        .child(field_label(
+                            "OAuth token из cookie oauth_token на soundcloud.com",
+                            colors,
+                        ))
+                        .child(
+                            input_shell(colors).child(
+                                div()
+                                    .flex_1()
+                                    .min_w(px(0.0))
+                                    .child(self.token_input.clone()),
+                            ),
+                        ),
                 )
                 .child(
                     div()
@@ -1837,7 +1954,11 @@ impl SoniqApp {
                         .gap(px(10.0))
                         .child(button(
                             "account-connect",
-                            if self.account_loading { "Проверяем…" } else { "Войти" },
+                            if self.account_loading {
+                                "Проверяем…"
+                            } else {
+                                "Войти"
+                            },
                             colors,
                             ButtonKind::Primary,
                             cx.listener(|this, _, window, cx| {
@@ -2086,7 +2207,12 @@ impl SoniqApp {
                                         ))),
                                 ),
                         )
-                        .child(div().text_size(px(12.0)).text_color(color(colors.accent_fg)).child("Добавить")),
+                        .child(
+                            div()
+                                .text_size(px(12.0))
+                                .text_color(color(colors.accent_fg))
+                                .child("Добавить"),
+                        ),
                 );
             }
         }

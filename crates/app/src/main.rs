@@ -8,9 +8,7 @@ mod view;
 
 use std::sync::Arc;
 
-use gpui::{
-    App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size,
-};
+use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size};
 use gpui_platform::application;
 
 use crate::app::SoniqApp;
@@ -30,26 +28,26 @@ fn main() {
             return;
         }
     };
-    application().with_http_client(http).run(move |cx: &mut App| {
-        text_input::init(cx);
-        let paths = settings::AppPaths::discover();
-        let loaded = settings::load_settings(&paths.settings_file);
-        let token = settings::load_token();
-        let bounds = Bounds::centered(None, size(px(1240.0), px(820.0)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                titlebar: Some(TitlebarOptions {
-                    title: Some("soniq".into()),
+    application()
+        .with_http_client(http)
+        .run(move |cx: &mut App| {
+            text_input::init(cx);
+            let paths = settings::AppPaths::discover();
+            let loaded = settings::load_settings(&paths.settings_file);
+            let token = settings::load_token();
+            let bounds = Bounds::centered(None, size(px(1240.0), px(820.0)), cx);
+            cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    titlebar: Some(TitlebarOptions {
+                        title: Some("soniq".into()),
+                        ..Default::default()
+                    }),
                     ..Default::default()
-                }),
-                ..Default::default()
-            },
-            move |_window, cx| {
-                cx.new(|cx| SoniqApp::new(runtime, loaded, token, cx))
-            },
-        )
-        .detach();
-        cx.activate(true);
-    });
+                },
+                move |_window, cx| cx.new(|cx| SoniqApp::new(runtime, loaded, token, cx)),
+            )
+            .detach();
+            cx.activate(true);
+        });
 }

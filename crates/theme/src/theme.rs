@@ -260,9 +260,9 @@ fn valid_custom_id(id: &str) -> bool {
     };
     !suffix.is_empty()
         && id.len() <= 64
-        && id
-            .bytes()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'.' | b'-' | b'_'))
+        && id.bytes().all(|byte| {
+            byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'.' | b'-' | b'_')
+        })
 }
 
 #[cfg(test)]
@@ -274,7 +274,12 @@ mod tests {
     fn built_in_themes_pass_contrast_checks() {
         for theme in builtin_themes() {
             let report = theme.contrast_report();
-            assert!(report.passed(), "{} failed: {:?}", theme.id, report.failures().collect::<Vec<_>>());
+            assert!(
+                report.passed(),
+                "{} failed: {:?}",
+                theme.id,
+                report.failures().collect::<Vec<_>>()
+            );
         }
     }
 
@@ -294,10 +299,16 @@ mod tests {
     #[test]
     fn custom_theme_rejects_bad_ids_and_low_contrast() {
         let mut theme = builtin_themes().remove(0);
-        assert!(matches!(theme.validate_custom(), Err(ThemeError::InvalidId)));
+        assert!(matches!(
+            theme.validate_custom(),
+            Err(ThemeError::InvalidId)
+        ));
         theme.id = "user.mine".into();
         theme.colors.text_primary = theme.colors.canvas;
-        assert!(matches!(theme.validate_custom(), Err(ThemeError::Contrast(_))));
+        assert!(matches!(
+            theme.validate_custom(),
+            Err(ThemeError::Contrast(_))
+        ));
     }
 
     #[test]
@@ -311,4 +322,3 @@ mod tests {
         assert!(Theme::parse(&with_alpha, ThemeFormat::Toml).is_err());
     }
 }
-
