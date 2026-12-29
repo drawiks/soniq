@@ -34,7 +34,12 @@ async fn run() -> Result<(), String> {
             Ok(probe) => {
                 println!(
                     "decoded track {} ({}): {} bytes AAC/HLS -> {} frames at 48 kHz, peak {:.3}, quality {}",
-                    track.id.0, track.title, probe.compressed_bytes, probe.pcm_frames, probe.peak, audio.quality
+                    track.id.0,
+                    track.title,
+                    probe.compressed_bytes,
+                    probe.pcm_frames,
+                    probe.peak,
+                    audio.quality
                 );
                 return Ok(());
             }
