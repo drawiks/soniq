@@ -34,7 +34,6 @@ impl Default for Settings {
 }
 
 pub struct AppPaths {
-    pub config_dir: PathBuf,
     pub themes_dir: PathBuf,
     pub settings_file: PathBuf,
 }
@@ -47,7 +46,6 @@ impl AppPaths {
         let themes_dir = config_dir.join("themes");
         let settings_file = config_dir.join("settings.toml");
         Self {
-            config_dir,
             themes_dir,
             settings_file,
         }
@@ -97,7 +95,7 @@ pub fn load_custom_themes(directory: &Path) -> Vec<Theme> {
             themes.push(theme);
         }
     }
-    themes.sort_by(|left, right| left.name.to_lowercase().cmp(&right.name.to_lowercase()));
+    themes.sort_by_key(|theme| theme.name.to_lowercase());
     themes
 }
 

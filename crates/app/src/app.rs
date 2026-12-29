@@ -125,7 +125,7 @@ pub struct SoniqApp {
     pub(crate) settings_error: bool,
     play_request: u64,
     shuffle_seed: u64,
-    subscriptions: Vec<Subscription>,
+    _subscriptions: Vec<Subscription>,
 }
 
 impl SoniqApp {
@@ -254,7 +254,7 @@ impl SoniqApp {
             settings_error: false,
             play_request: 0,
             shuffle_seed: unix_seed(),
-            subscriptions: vec![subscription],
+            _subscriptions: vec![subscription],
         };
         app.player.set_volume(app.settings.volume);
         app.apply_input_colors(cx);
